@@ -1,0 +1,43 @@
+name: Gazebo inspection trial
+on:
+  push:
+    branches: [experiments/phase-2]
+    paths: ['simulation/**', '.github/workflows/gazebo.yml']
+  workflow_dispatch:
+    inputs:
+      scenario:
+        type: choice
+        options: [static, empty, blocked, unreachable, noise, dynamic, recovery]
+        default: static
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    container: ros:humble-ros-base-jammy
+    timeout-minutes: 18
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      SCENARIO: ${{ inputs.scenario || 'static' }}
+      RECORD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ROS and simulator packages
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ros-humble-turtlebot3-gazebo ros-humble-nav2-bringup ros-humble-nav2-simple-commander ros-humble-slam-toolbox ros-humble-gazebo-ros-pkgs ros-humble-cv-bridge ros-humble-rviz2 python3-paho-mqtt python3-psutil python3-pip python3-opencv python3-requests xvfb xauth wmctrl ffmpeg mosquitto libgl1-mesa-dri
+          python3 -m pip install flask flask-socketio reportlab
+      - name: Build and run
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --base-paths src --executor sequential
+          xvfb-run -a -s "-screen 0 1440x810x24" bash simulation/launch.sh "$SCENARIO"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gazebo-${{ env.SCENARIO }}
+          path: evidence/
+          retention-days: 7
