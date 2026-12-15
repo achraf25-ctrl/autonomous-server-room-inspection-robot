@@ -53,16 +53,15 @@ async function refreshAll() {
 function connect() {
   socket = window.io?.();
   socket?.on("racks_update", renderRacks);
-socket?.on("new_alert", (alert) => {
-  renderAlert(alert);
-  fetch("/api/health_score").then((r) => r.json()).then((d) => {
-    healthScoreValue.textContent = d.health_score;
+  socket?.on("new_alert", (alert) => {
+    renderAlert(alert);
+    fetch("/api/health_score").then((r) => r.json()).then((d) => {
+      healthScoreValue.textContent = d.health_score;
+    });
   });
-});
-socket?.on("report_ready", (data) => {
-  reportLink.innerHTML = `✅ Rapport prêt : <a href="/reports/${data.filename}" target="_blank">${data.filename}</a>`;
-});
-
+  socket?.on("report_ready", (data) => {
+    reportLink.innerHTML = `✅ Rapport prêt : <a href="/reports/${data.filename}" target="_blank">${data.filename}</a>`;
+  });
 }
 
 if (window.io) connect();

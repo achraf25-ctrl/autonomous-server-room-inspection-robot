@@ -117,14 +117,20 @@ def on_mqtt_message(client, userdata, msg):
 
 
 def start_mqtt_listener():
-    client = mqtt.Client()
+    client = (mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+              if hasattr(mqtt, "CallbackAPIVersion") else mqtt.Client())
+
+    def subscribe_on_connect(connection, userdata, flags, reason, properties=None):
+        if reason == 0:
+            connection.subscribe(MQTT_ALERT_TOPIC, qos=1)
+
+    client.on_connect = subscribe_on_connect
     client.on_message = on_mqtt_message
 
     def _connect_loop():
         while True:
             try:
                 client.connect(MQTT_BROKER_HOST, MQTT_BROKER_PORT, keepalive=30)
-                client.subscribe(MQTT_ALERT_TOPIC, qos=1)
                 client.loop_forever()
             except Exception as e:
                 print(f"[mqtt] connexion échouée ({e}), nouvelle tentative dans 5s...")

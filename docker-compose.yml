@@ -5,8 +5,8 @@ services:
     image: eclipse-mosquitto:2
     container_name: inspection_bot_mqtt
     ports:
-      - "1883:1883"
-      - "9001:9001"
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:9001:9001"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
 
@@ -19,4 +19,4 @@ services:
       - DASHBOARD_HOST=0.0.0.0
       - MQTT_BROKER_HOST=mosquitto
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"

@@ -22,6 +22,8 @@ python benchmark.py
 
 **Browser capture.** [capture_dashboard.py](capture_dashboard.py) starts an isolated HTTP server and checks the rendered score, rack count and PDF response. Install Playwright and point `CHROMIUM` to a Chromium executable. Run `python capture_dashboard.py`. The script blocks external requests to exercise the polling fallback. It records four states, a GIF and a video.
 
+**MQTT delivery.** Install `amqtt==0.12.2` and `paho-mqtt>=2,<3` alongside the offline requirements. Run `python check_mqtt.py` with local port 18887 free. The script starts a loopback broker and sends ten synthetic QoS 1 alerts to the dashboard subscriber. It measures from publication through acknowledgement and observation in the Flask test client, including polling. One Windows run (Python 3.11.9, Intel family 6 model 154) received all ten alerts with a median of 6.87 ms and a range of 4.15 to 9.67 ms. Browser refresh and ROS camera processing are outside this measurement. The Docker Compose ports default to loopback because the demo allows anonymous access.
+
 **Vision.** Run `python -m unittest test_offline.Offline.test_synthetic_led` to check a white frame and a synthetic red patch. [OpenCV](src/inspection_bot_vision/inspection_bot_vision/detectors.py) uses color and contour rules for red LEDs and open doors. The optional YOLO mapping expects red LED, open door, disconnected cable and smoke in that order. No trained checkpoint or labeled evaluation set ships here. The synthetic check gives no estimate of detection accuracy.
 
 ## Waypoint order
@@ -54,4 +56,4 @@ flowchart LR
 
 [Bringup](src/inspection_bot_bringup/launch/bringup.launch.py) passes a server room world argument to the TurtleBot3 launcher and includes SLAM Toolbox and Nav2. Check that the installed launcher honors that argument. The bringup uses online SLAM. Set the commander parameter `localizer` to `slam_toolbox` for that configuration. Its default `amcl` requires a separately launched AMCL node. Confirm that the robot publishes `/camera/image_raw` before enabling vision. The commander and vision executables, MQTT broker and dashboard are separate processes. The commander calls Nav2 through BasicNavigator and requests a report after the tour.
 
-The HTTP test confirmed that a later warning cannot downgrade a critical rack and that the report endpoint returns a PDF. Live broker delivery, ROS topic timing, goal completion, collision rates and hardware operation remain unverified.
+The HTTP test confirmed that a later warning cannot downgrade a critical rack and that the report endpoint returns a PDF. ROS topic timing, goal completion, collision rates and hardware operation remain unverified.
