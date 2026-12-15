@@ -1,0 +1,47 @@
+Panels: []
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 25; 35; 47
+    Frame Rate: 10
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: SLAM map
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Alpha: 0.85
+    - Class: rviz_default_plugins/LaserScan
+      Name: Lidar returns
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Style: Points
+      Size (Pixels): 4
+      Color Transformer: FlatColor
+      Color: 12; 215; 180
+    - Class: rviz_default_plugins/Path
+      Name: Nav2 plan
+      Enabled: true
+      Topic:
+        Value: /plan
+      Color: 234; 87; 32
+    - Class: rviz_default_plugins/Axes
+      Name: Base
+      Enabled: true
+      Reference Frame: base_link
+      Length: 0.32
+      Radius: 0.04
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: base_footprint
+      Scale: 92
+Window Geometry:
+  Width: 700
+  Height: 740

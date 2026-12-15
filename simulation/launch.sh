@@ -32,11 +32,21 @@ start slam ros2 launch slam_toolbox online_async_launch.py use_sim_time:=true
 start navigation ros2 launch nav2_bringup navigation_launch.py use_sim_time:=true autostart:=true
 start detector ros2 run inspection_bot_vision anomaly_detector --ros-args -p use_sim_time:=true
 if [[ ${RECORD:-0} == 1 ]]; then
+  start wm openbox
+  sleep 1
   start gui gzclient
-  start rviz rviz2 -d "$(ros2 pkg prefix --share nav2_bringup)/rviz/nav2_default_view.rviz" --ros-args -p use_sim_time:=true
+  start rviz rviz2 -d "$PWD/simulation/inspection.rviz" --ros-args -p use_sim_time:=true
   sleep 12
-  wmctrl -r 'Gazebo' -e 0,0,0,720,810 || true
-  wmctrl -r 'RViz' -e 0,720,0,720,810 || true
-  start capture ffmpeg -loglevel error -f x11grab -video_size 1440x810 -framerate 5 -i "$DISPLAY" -t 90 -pix_fmt yuv420p -preset ultrafast -crf 30 evidence/mission.mp4
+  wmctrl -l > evidence/windows.log
+  wmctrl -r Gazebo -b remove,maximized_vert,maximized_horz || true
+  wmctrl -r RViz -b remove,maximized_vert,maximized_horz || true
+  wmctrl -r Gazebo -e 0,0,0,710,770 || true
+  wmctrl -r 'RViz' -e 0,720,0,710,770 || true
+  start capture ffmpeg -loglevel error -f x11grab -video_size 1440x810 -framerate 5 -i "$DISPLAY" -t 90 -pix_fmt yuv420p -threads 2 -preset veryfast -crf 28 evidence/mission.mp4
 fi
-timeout 240 python3 -u simulation/mission.py "$scenario"
+timeout 650 python3 -u simulation/mission.py "$scenario"
+if [[ "$RECORD" == 1 ]]; then
+  pdftoppm -scale-to 760 -singlefile -png evidence/inspection.pdf evidence/report
+  start preview feh -g 540x780+440+0 evidence/report.png
+  sleep 4
+fi

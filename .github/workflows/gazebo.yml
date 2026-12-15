@@ -7,19 +7,24 @@ on:
     inputs:
       scenario:
         type: choice
-        options: [static, empty, blocked, unreachable, noise, dynamic, recovery]
+        options: [tour, static, empty, blocked, unreachable, noise, dynamic, recovery]
         default: static
 permissions:
   contents: read
 jobs:
   trial:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        scenario: ${{ fromJSON(inputs.scenario && format('["{0}"]', inputs.scenario) || '["static","tour","dynamic","blocked","unreachable","noise","recovery","empty"]') }}
     runs-on: ubuntu-latest
     container: ros:humble-ros-base-jammy
     timeout-minutes: 18
     env:
       DEBIAN_FRONTEND: noninteractive
-      SCENARIO: ${{ inputs.scenario || 'static' }}
-      RECORD: '1'
+      SCENARIO: ${{ matrix.scenario }}
+      RECORD: ${{ matrix.scenario == 'static' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +32,7 @@ jobs:
       - name: Install ROS and simulator packages
         run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ros-humble-turtlebot3-gazebo ros-humble-nav2-bringup ros-humble-nav2-simple-commander ros-humble-slam-toolbox ros-humble-gazebo-ros-pkgs ros-humble-cv-bridge ros-humble-rviz2 python3-paho-mqtt python3-psutil python3-pip python3-opencv python3-requests xvfb xauth wmctrl ffmpeg mosquitto libgl1-mesa-dri
+          apt-get install -y -qq --no-install-recommends ros-humble-turtlebot3-gazebo ros-humble-nav2-bringup ros-humble-nav2-simple-commander ros-humble-slam-toolbox ros-humble-gazebo-ros-pkgs ros-humble-cv-bridge ros-humble-rviz2 python3-paho-mqtt python3-psutil python3-pip python3-opencv python3-requests xvfb xauth openbox feh poppler-utils wmctrl ffmpeg mosquitto libgl1-mesa-dri
           python3 -m pip install flask flask-socketio reportlab
       - name: Build and run
         shell: bash

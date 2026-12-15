@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("empty", "static", "dynamic", "blocked", "unreachable", "noise", "recovery")
+SCENARIOS = ("tour", "empty", "static", "dynamic", "blocked", "unreachable", "noise", "recovery")
 
 
 def prepare(source, scenario, out):
@@ -37,6 +37,8 @@ def prepare(source, scenario, out):
           <visual name="wall"><geometry><box><size>.12 {width} .8</size></box></geometry></visual>
           </link></model>"""))
         room.append(ET.fromstring('<plugin name="state" filename="libgazebo_ros_state.so"><ros><namespace>/gazebo</namespace></ros><update_rate>10</update_rate></plugin>'))
+    room.append(ET.fromstring("""<gui><camera name="user_camera">
+        <pose>0 -4.4 3.6 0 1.3 1.5708</pose></camera></gui>"""))
     world.write(out / "room.world")
     robot = ET.parse(source)
     link = robot.find(".//link[@name='base_link']")
