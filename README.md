@@ -4,7 +4,7 @@ This ROS 2 workspace connects waypoint planning, camera-based inspection and a F
 
 ![Local dashboard showing three synthetic alerts](docs/demo/dashboard.gif)
 
-[32-second dashboard recording](docs/demo/dashboard.webm) ? [Mobile view](docs/demo/mobile.png) ? [Final state](docs/demo/dashboard-3.png)
+[32-second dashboard recording](docs/demo/dashboard.webm) | [Mobile view](docs/demo/mobile.png) | [Final state](docs/demo/dashboard-3.png)
 
 These are synthetic HTTP alerts. The score starts at 100 and deducts 5 per warning rack and 15 per critical rack. It measures the application's current alert state.
 
