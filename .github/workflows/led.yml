@@ -1,0 +1,34 @@
+name: Synthetic indicator benchmark
+on:
+  push:
+    paths: ['led_trial.py', 'test_led.py', '.github/workflows/led.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install ultralytics==8.3.230 pyyaml
+      - run: python -m unittest test_led
+      - run: python led_trial.py --train
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-indicators
+          path: |
+            led-results/
+            led-input/manifest.csv
+            led-fit/**/results.csv
+            led-fit/**/weights/best.pt
+          retention-days: 7

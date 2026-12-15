@@ -38,3 +38,7 @@ Thumbs.db
 *.pth
 *.weights
 /src/inspection_bot_dashboard/reports/
+/led-input/
+/led-results/
+/led-fit/
+/evidence/
