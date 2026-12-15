@@ -107,7 +107,9 @@ def run_inspection_tour():
         f"{total_distance:.1f} m au total."
     )
 
-    navigator.waitUntilNav2Active()
+    # The SLAM launch does not start AMCL. The default still supports localization runs.
+    node.declare_parameter("localizer", "amcl")
+    navigator.waitUntilNav2Active(localizer=node.get_parameter("localizer").value)
 
     points_by_id = {p["id"]: p for p in points}
     remaining = deque(ordered_points)

@@ -16,3 +16,16 @@ class Offline(unittest.TestCase):
         self.assertFalse(detect_anomalies(image))
         image[40:52, 80:92] = (0, 0, 255)
         self.assertIn("red_led", [d.anomaly_type for d in detect_anomalies(image)])
+
+    def test_installed_assets_exist(self):
+        from pathlib import Path
+        import re
+        import xml.etree.ElementTree as xml
+
+        packages = Path(__file__).parent / "src"
+        for manifest in packages.glob("*/package.xml"):
+            xml.parse(manifest)
+        for cmake in packages.glob("*/CMakeLists.txt"):
+            for group in re.findall(r"install\(DIRECTORY\s+(.*?)\s+DESTINATION", cmake.read_text(), re.S):
+                for folder in group.split():
+                    self.assertTrue((cmake.parent / folder).is_dir(), folder)

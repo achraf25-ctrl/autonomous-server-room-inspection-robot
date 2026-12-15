@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
 
@@ -60,7 +61,7 @@ class AnomalyDetectorNode(Node):
         self.declare_parameter("yolo_weights_path", "")
         self.yolo_weights_path = self.get_parameter("yolo_weights_path").value or None
 
-        self.create_subscription(Image, "/camera/image_raw", self.on_image, 5)
+        self.create_subscription(Image, "/camera/image_raw", self.on_image, qos_profile_sensor_data)
 
         from std_msgs.msg import String
         self.create_subscription(String, "/current_inspection_target", self.on_current_target, 5)

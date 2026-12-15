@@ -52,6 +52,6 @@ flowchart LR
   D --> R[PDF report]
 ```
 
-[Bringup](src/inspection_bot_bringup/launch/bringup.launch.py) passes a server room world argument to the TurtleBot3 launcher and includes SLAM Toolbox and Nav2. Check that the installed launcher honors that argument. The commander and vision executables, MQTT broker and dashboard are separate processes. The commander calls Nav2 through BasicNavigator and requests a report after the tour.
+[Bringup](src/inspection_bot_bringup/launch/bringup.launch.py) passes a server room world argument to the TurtleBot3 launcher and includes SLAM Toolbox and Nav2. Check that the installed launcher honors that argument. The bringup uses online SLAM. Set the commander parameter `localizer` to `slam_toolbox` for that configuration. Its default `amcl` requires a separately launched AMCL node. Confirm that the robot publishes `/camera/image_raw` before enabling vision. The commander and vision executables, MQTT broker and dashboard are separate processes. The commander calls Nav2 through BasicNavigator and requests a report after the tour.
 
 The HTTP test confirmed that a later warning cannot downgrade a critical rack and that the report endpoint returns a PDF. Live broker delivery, ROS topic timing, goal completion, collision rates and hardware operation remain unverified.

@@ -3,7 +3,7 @@ project(inspection_bot_description)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY worlds urdf meshes
+install(DIRECTORY worlds urdf
   DESTINATION share/${PROJECT_NAME}
 )
 
