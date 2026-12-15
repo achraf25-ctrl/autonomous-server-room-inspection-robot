@@ -24,6 +24,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.duration import Duration
 
+from std_msgs.msg import String
 from geometry_msgs.msg import PoseStamped
 from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 
@@ -66,6 +67,7 @@ class InspectionCommander(Node):
 
         self.critical_queue = deque()   # racks critiques à revisiter en priorité
         self.visited = set()
+        self.target_pub = self.create_publisher(String, "/current_inspection_target", 5)
 
         if HAVE_ANOMALY_MSG:
             self.create_subscription(
@@ -82,7 +84,7 @@ class InspectionCommander(Node):
             f"Anomalie reçue : {msg.anomaly_type} sur {msg.rack_id} "
             f"(confiance={msg.confidence:.2f}, critique={msg.critical})"
         )
-        if msg.critical and msg.rack_id not in self.visited:
+        if msg.critical and msg.rack_id not in self.visited and msg.rack_id not in self.critical_queue:
             self.get_logger().warn(
                 f"⚠️ Anomalie CRITIQUE sur {msg.rack_id} — ajoutée en priorité."
             )
@@ -114,9 +116,13 @@ def run_inspection_tour():
         # Priorité aux racks marqués critiques par la vision
         if node.critical_queue:
             rack_id = node.critical_queue.popleft()
+            if rack_id not in points_by_id or rack_id in node.visited:
+                continue
             target = points_by_id[rack_id]
         else:
             target = remaining.popleft()
+            if target["id"] in node.visited:
+                continue
 
         goal_pose = make_pose(navigator, target["x"], target["y"], target["yaw_deg"])
         node.get_logger().info(f"→ Direction {target['id']} ({target['x']}, {target['y']})")
@@ -129,10 +135,12 @@ def run_inspection_tour():
         if result == TaskResult.SUCCEEDED:
             node.get_logger().info(f"✅ Arrivé à {target['id']}, inspection visuelle...")
             node.visited.add(target["id"])
+            node.target_pub.publish(String(data=target["id"]))
             # Laisse le temps au nœud de vision d'analyser la scène
             end_time = time.time() + DWELL_TIME_PER_RACK_SEC
             while time.time() < end_time:
                 rclpy.spin_once(node, timeout_sec=0.1)
+            node.target_pub.publish(String(data="unknown"))
         else:
             node.get_logger().error(f"❌ Échec de navigation vers {target['id']} ({result})")
 

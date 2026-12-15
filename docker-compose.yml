@@ -16,6 +16,7 @@ services:
     depends_on:
       - mosquitto
     environment:
+      - DASHBOARD_HOST=0.0.0.0
       - MQTT_BROKER_HOST=mosquitto
     ports:
       - "5000:5000"

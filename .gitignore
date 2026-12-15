@@ -37,3 +37,4 @@ Thumbs.db
 *.pt
 *.pth
 *.weights
+/src/inspection_bot_dashboard/reports/

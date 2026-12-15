@@ -1,4 +1,4 @@
-const socket = io();
+let socket;
 
 const ROOM_LAYOUT = [
   ["rack_1_1", "rack_1_2", "rack_1_3", "rack_1_4"],
@@ -27,11 +27,12 @@ function renderAlert(alert) {
   const li = document.createElement("li");
   li.className = alert.critical ? "critical" : "";
   const time = new Date(alert.timestamp || Date.now()).toLocaleTimeString();
-  li.innerHTML = `
-    <strong>${alert.rack_id}</strong> — ${alert.anomaly_type}
-    ${alert.critical ? "⚠️ CRITIQUE" : ""}
-    <div class="meta">confiance ${((alert.confidence || 0) * 100).toFixed(0)}% · ${time}</div>
-  `;
+  const rack = document.createElement("strong");
+  rack.textContent = alert.rack_id;
+  const details = document.createElement("div");
+  details.className = "meta";
+  details.textContent = `Confiance ${Math.round(100 * (alert.confidence || 0))}% | ${time}`;
+  li.append(rack, " - ", alert.anomaly_type, alert.critical ? " CRITIQUE" : "", details);
   alertFeed.prepend(li);
 }
 
@@ -44,21 +45,28 @@ async function refreshAll() {
   renderRacks(await racksRes.json());
   const alerts = await alertsRes.json();
   alertFeed.innerHTML = "";
-  alerts.forEach(renderAlert);
+  alerts.reverse().forEach(renderAlert);
   const { health_score } = await scoreRes.json();
   healthScoreValue.textContent = health_score;
 }
 
-socket.on("racks_update", renderRacks);
-socket.on("new_alert", (alert) => {
+function connect() {
+  socket = window.io?.();
+  socket?.on("racks_update", renderRacks);
+socket?.on("new_alert", (alert) => {
   renderAlert(alert);
   fetch("/api/health_score").then((r) => r.json()).then((d) => {
     healthScoreValue.textContent = d.health_score;
   });
 });
-socket.on("report_ready", (data) => {
+socket?.on("report_ready", (data) => {
   reportLink.innerHTML = `✅ Rapport prêt : <a href="/reports/${data.filename}" target="_blank">${data.filename}</a>`;
 });
+
+}
+
+if (window.io) connect();
+else window.addEventListener("load", connect, { once: true });
 
 document.getElementById("btn-generate-report").addEventListener("click", async () => {
   reportLink.textContent = "⏳ Génération du rapport...";
@@ -73,3 +81,5 @@ document.getElementById("btn-reset-demo").addEventListener("click", async () => 
 });
 
 refreshAll();
+
+setInterval(() => { if (!socket?.connected) refreshAll(); }, 2500);

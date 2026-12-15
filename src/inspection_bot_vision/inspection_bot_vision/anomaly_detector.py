@@ -62,12 +62,8 @@ class AnomalyDetectorNode(Node):
 
         self.create_subscription(Image, "/camera/image_raw", self.on_image, 5)
 
-        # Optionnel : si inspection_commander publie le rack courant sur
-        # /current_inspection_target (std_msgs/String), décommente ces deux
-        # lignes pour que les alertes soient étiquetées avec le bon rack_id
-        # au lieu de "unknown".
-        # from std_msgs.msg import String
-        # self.create_subscription(String, "/current_inspection_target", self.on_current_target, 5)
+        from std_msgs.msg import String
+        self.create_subscription(String, "/current_inspection_target", self.on_current_target, 5)
 
         if HAVE_ANOMALY_MSG:
             self.anomaly_pub = self.create_publisher(AnomalyEvent, "/anomaly_event", 10)

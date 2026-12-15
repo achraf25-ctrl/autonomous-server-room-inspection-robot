@@ -40,8 +40,8 @@ os.makedirs(REPORTS_DIR, exist_ok=True)
 RACK_IDS = [f"rack_{row}_{col}" for row in (1, 2, 3) for col in (1, 2, 3, 4)]
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "inspection-bot-dashboard"
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or os.urandom(32)
+socketio = SocketIO(app, async_mode="threading")
 
 # ---------------------------------------------------------------------------
 # État en mémoire (partagé entre le thread MQTT et les requêtes Flask)
@@ -90,11 +90,29 @@ def compute_health_score() -> int:
 # MQTT : thread d'écoute des alertes envoyées par la couche vision
 # ---------------------------------------------------------------------------
 
+def valid_payload(alert):
+    if not isinstance(alert, dict) or not isinstance(alert.get("rack_id"), str):
+        return False
+    confidence = alert.get("confidence", 0)
+    return (type(confidence) in (int, float) and 0 <= confidence <= 1
+            and isinstance(alert.get("anomaly_type"), str)
+            and isinstance(alert.get("critical", False), bool))
+
+
 def on_mqtt_message(client, userdata, msg):
     try:
         alert = json.loads(msg.payload.decode("utf-8"))
     except Exception:
         return
+    if not valid_payload(alert):
+        return
+    image = alert.pop("image_path", None)
+    if isinstance(image, str) and image:
+        root = os.path.realpath(os.getenv("INSPECTION_SNAPSHOT_DIR",
+                                          os.path.expanduser("~/inspection_bot_snapshots")))
+        path = os.path.realpath(image)
+        if os.path.dirname(path) == root and path.lower().endswith((".png", ".jpg")):
+            alert["image_path"] = path
     _apply_alert(alert)
 
 
@@ -146,7 +164,14 @@ def api_health_score():
 def api_simulate_alert():
     """Endpoint de secours utilisé par demo_simulate_inspection.py quand aucun
     broker MQTT n'est disponible (démo rapide sans Docker/Mosquitto)."""
-    alert = request.get_json(force=True)
+    alert = request.get_json(silent=True)
+    if not isinstance(alert, dict) or alert.get("rack_id") not in RACK_IDS:
+        return jsonify(error="Expected a configured rack_id"), 400
+    if not isinstance(alert.get("critical", False), bool):
+        return jsonify(error="critical must be a boolean"), 400
+    if not valid_payload(alert):
+        return jsonify(error="Invalid anomaly type or confidence"), 400
+    alert.pop("image_path", None)
     _apply_alert(alert)
     return jsonify({"ok": True})
 
@@ -158,7 +183,7 @@ def api_generate_report():
         alerts_snapshot = list(alerts_history)
 
     health_score = compute_health_score()
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     filename = f"inspection_report_{timestamp}.pdf"
     output_path = os.path.join(REPORTS_DIR, filename)
 
@@ -191,5 +216,6 @@ def api_reset_demo():
 
 
 if __name__ == "__main__":
-    start_mqtt_listener()
-    socketio.run(app, host="0.0.0.0", port=5000, debug=False, allow_unsafe_werkzeug=True)
+    if os.getenv("DASHBOARD_OFFLINE") != "1":
+        start_mqtt_listener()
+    socketio.run(app, host=os.getenv("DASHBOARD_HOST", "127.0.0.1"), port=5000, debug=False, allow_unsafe_werkzeug=True)
