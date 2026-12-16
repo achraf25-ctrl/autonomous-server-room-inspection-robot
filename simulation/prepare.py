@@ -19,10 +19,27 @@ def prepare(source, scenario, out):
         name = model.get("name")
         if scenario == "empty" and not name.startswith("wall"):
             room.remove(model)
+        elif scenario == "empty":
+            # Four boundary walls within the Burger's laser range. An empty
+            # 10 x 8 m room only returned the south wall at the start pose.
+            if name not in ("wall_north", "wall_east", "wall_south"):
+                room.remove(model)
+                continue
+            pose = model.find("pose")
+            if name == "wall_north":
+                pose.text = "0 -1 1.25 0 0 0"
+            if name == "wall_east":
+                pose.text = "2 -2.5 1.25 0 0 1.5708"
         elif name.startswith("red_led"):
             # Face the aisle and the simulated low-mounted camera.
             x, y, *_ = map(float, model.findtext("pose").split())
             model.find("pose").text = f"{x} {y-1.03} 0.22 0 0 0"
+    if scenario == "empty":
+        import copy
+        west = copy.deepcopy(room.find("model[@name='wall_east']"))
+        west.set("name", "west_boundary")
+        west.find("pose").text = "-2.8 -2.5 1.25 0 0 1.5708"
+        room.append(west)
     if scenario != "empty":
         room.append(ET.fromstring("""<model name="trial_led"><static>true</static>
           <pose>1 -3.03 .22 0 0 0</pose><link name="link"><visual name="red">
