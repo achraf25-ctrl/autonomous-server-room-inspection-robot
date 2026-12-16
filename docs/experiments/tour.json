@@ -1,0 +1,232 @@
+{
+  "scenario": "tour",
+  "messages": {
+    "scan": 1212,
+    "camera": 1212,
+    "map": 48,
+    "odom": 7128,
+    "contacts": 4848
+  },
+  "goals": [
+    {
+      "rack": "rack_3_2",
+      "status": 4,
+      "recoveries": 0
+    },
+    {
+      "rack": "rack_3_1",
+      "status": 4,
+      "recoveries": 0
+    },
+    {
+      "rack": "rack_2_1",
+      "status": 4,
+      "recoveries": 0
+    },
+    {
+      "rack": "rack_1_1",
+      "status": 6,
+      "recoveries": 15
+    },
+    {
+      "rack": "rack_1_2",
+      "status": 6,
+      "recoveries": 16
+    },
+    {
+      "rack": "rack_1_3",
+      "status": 6,
+      "recoveries": 14
+    },
+    {
+      "rack": "rack_1_4",
+      "status": 6,
+      "recoveries": 15
+    },
+    {
+      "rack": "rack_2_4",
+      "status": 6,
+      "recoveries": 14
+    },
+    {
+      "rack": "rack_2_3",
+      "status": 4,
+      "recoveries": 0
+    },
+    {
+      "rack": "rack_2_2",
+      "status": 4,
+      "recoveries": 0
+    },
+    {
+      "rack": "rack_3_3",
+      "status": 4,
+      "recoveries": 0
+    },
+    {
+      "rack": "rack_3_4",
+      "status": 4,
+      "recoveries": 0
+    }
+  ],
+  "contacts": 0,
+  "recoveries": 74,
+  "trajectory_m": 18.36525613828424,
+  "barrier_moves": 0,
+  "tf_ready": true,
+  "full_geometric_m": 24.751562118716425,
+  "planned_order": [
+    "rack_3_2",
+    "rack_3_1",
+    "rack_2_1",
+    "rack_1_1",
+    "rack_1_2",
+    "rack_1_3",
+    "rack_1_4",
+    "rack_2_4",
+    "rack_2_3",
+    "rack_2_2",
+    "rack_3_3",
+    "rack_3_4"
+  ],
+  "success": false,
+  "goal_fraction": 0.5833333333333334,
+  "sim_s": 237.83,
+  "wall_s": 238.199797548,
+  "host_cpu_pct": 22.2,
+  "alerts": 33,
+  "tags": [
+    [
+      "rack_3_4",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "rack_3_3",
+      "open_rack_door"
+    ],
+    [
+      "rack_3_3",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "rack_2_2",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "rack_2_3",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "rack_2_1",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "rack_3_1",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "rack_3_2",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ]
+  ]
+}

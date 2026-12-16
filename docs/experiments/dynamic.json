@@ -1,0 +1,57 @@
+{
+  "scenario": "dynamic",
+  "messages": {
+    "scan": 129,
+    "camera": 129,
+    "map": 5,
+    "odom": 758,
+    "contacts": 516
+  },
+  "goals": [
+    {
+      "rack": "rack_3_3",
+      "status": 6,
+      "recoveries": 16
+    }
+  ],
+  "contacts": 0,
+  "recoveries": 16,
+  "trajectory_m": 0.08580341062519645,
+  "barrier_moves": 23,
+  "tf_ready": true,
+  "full_geometric_m": 24.751562118716425,
+  "planned_order": [
+    "rack_3_2",
+    "rack_3_1",
+    "rack_2_1",
+    "rack_1_1",
+    "rack_1_2",
+    "rack_1_3",
+    "rack_1_4",
+    "rack_2_4",
+    "rack_2_3",
+    "rack_2_2",
+    "rack_3_3",
+    "rack_3_4"
+  ],
+  "success": false,
+  "goal_fraction": 0.0,
+  "sim_s": 21.216,
+  "wall_s": 21.27172385299997,
+  "host_cpu_pct": 23.5,
+  "alerts": 3,
+  "tags": [
+    [
+      "unknown",
+      "open_rack_door"
+    ],
+    [
+      "unknown",
+      "red_led"
+    ],
+    [
+      "unknown",
+      "open_rack_door"
+    ]
+  ]
+}

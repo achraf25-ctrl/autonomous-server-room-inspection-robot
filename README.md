@@ -1,6 +1,8 @@
 # Server room inspection robot
 
-This ROS 2 workspace connects waypoint planning, camera-based inspection and a Flask dashboard. The planner, OpenCV fallback and HTTP reporting path run independently of ROS. The full TurtleBot3 mission still needs integration testing.
+[Gazebo and RViz recording](docs/experiments/mission.mp4) / [Navigation and synthetic vision measurements](docs/experiments/README.md)
+
+This ROS 2 workspace connects waypoint planning, camera-based inspection and a Flask dashboard. The planner, OpenCV fallback and HTTP reporting path run independently of ROS. The simulated TurtleBot3 reached 7 of 12 tour goals.
 
 ![Local dashboard showing three synthetic alerts](docs/demo/dashboard.gif)
 
@@ -56,4 +58,4 @@ flowchart LR
 
 [Bringup](src/inspection_bot_bringup/launch/bringup.launch.py) passes a server room world argument to the TurtleBot3 launcher and includes SLAM Toolbox and Nav2. Check that the installed launcher honors that argument. The bringup uses online SLAM. Set the commander parameter `localizer` to `slam_toolbox` for that configuration. Its default `amcl` requires a separately launched AMCL node. Confirm that the robot publishes `/camera/image_raw` before enabling vision. The commander and vision executables, MQTT broker and dashboard are separate processes. The commander calls Nav2 through BasicNavigator and requests a report after the tour.
 
-The HTTP test confirmed that a later warning cannot downgrade a critical rack and that the report endpoint returns a PDF. ROS topic timing, goal completion, collision rates and hardware operation remain unverified.
+The HTTP test confirmed that a later warning cannot downgrade a critical rack and that the report endpoint returns a PDF. See the separate Gazebo trials for navigation and contact measurements. Hardware remains untested.
